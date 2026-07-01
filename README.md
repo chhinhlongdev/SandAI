@@ -48,11 +48,12 @@ Set `OPENAI_API_KEY`, `OPENAI_MODEL`, and `OPENAI_MAX_OUTPUT_TOKENS` to enable A
 python -m sandai_bot
 ```
 
-## Deploy To Render
+## Deploy To Render + UptimeRobot
 
-Use a **Background Worker**, not a web service.
+Use a **Web Service** so Render exposes an HTTPS URL that UptimeRobot can ping.
+The bot still runs Telegram polling; the web service only adds a lightweight health endpoint.
 
-This repo includes `render.yaml`, so Render Blueprint deploy can create the worker and persistent disk automatically.
+This repo includes `render.yaml`, so Render Blueprint deploy can create the service and persistent disk automatically.
 
 Required environment variables:
 
@@ -71,10 +72,18 @@ Manual Render settings:
 - Runtime: Python
 - Build Command: `pip install --upgrade pip && pip install -r requirements.txt`
 - Start Command: `python -m sandai_bot`
+- Health Check Path: `/healthz`
 - Disk Mount Path: `/data`
 - Disk Size: `1 GB`
 
 Do not deploy `.env`; configure secrets in your hosting provider dashboard.
+
+After Render deploys, create an UptimeRobot HTTP monitor:
+
+- Monitor Type: `HTTP(s)`
+- URL: `https://YOUR-RENDER-SERVICE.onrender.com/healthz`
+- Interval: `5 minutes`
+- Keyword monitoring: optional, expected text is `ok`
 
 ## Multi-Group Settings
 

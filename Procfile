@@ -1,1 +1,1 @@
-worker: python -m sandai_bot
+web: python -m sandai_bot

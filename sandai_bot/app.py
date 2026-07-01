@@ -4,7 +4,10 @@ import asyncio
 import datetime as dt
 import html
 import logging
+import os
 from pathlib import Path
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 
 from telegram import ChatPermissions, Update
 from telegram.constants import ParseMode
@@ -47,6 +50,30 @@ FAQ = {
     "api_key": "API key/token ត្រូវរក្សាទុកក្នុង `.env` ឬ secret manager ប៉ុណ្ណោះ។ កុំបង្ហោះ key ក្នុង chat ឬ public repo។",
     "deploy": "សម្រាប់ deploy សូមពិនិត្យ environment variables, build logs, persistent storage និង network access ទៅ Telegram/OpenAI។",
 }
+
+
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self) -> None:
+        if self.path not in {"/", "/healthz"}:
+            self.send_response(404)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(b"ok\n")
+
+    def log_message(self, format: str, *args: object) -> None:
+        LOGGER.debug("Health check: " + format, *args)
+
+
+def start_health_server() -> None:
+    port = int(os.getenv("PORT", "0") or "0")
+    if not port:
+        return
+    server = ThreadingHTTPServer(("0.0.0.0", port), HealthHandler)
+    Thread(target=server.serve_forever, name="health-server", daemon=True).start()
+    LOGGER.info("Health server is listening on port %s", port)
 
 
 def rich_section(title: str, body: str) -> str:
@@ -515,6 +542,7 @@ def main() -> None:
     global SETTINGS, AI_ASSISTANT, STORE
     SETTINGS = load_settings()
     STORE = JsonStore(Path(SETTINGS.state_file))
+    start_health_server()
 
     if SETTINGS.openai_api_key:
         AI_ASSISTANT = SandAIAssistant(SETTINGS.openai_api_key, SETTINGS.openai_model, SETTINGS.openai_max_output_tokens)
