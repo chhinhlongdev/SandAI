@@ -48,13 +48,11 @@ Set `OPENAI_API_KEY`, `OPENAI_MODEL`, and `OPENAI_MAX_OUTPUT_TOKENS` to enable A
 python -m sandai_bot
 ```
 
-## Deploy
+## Deploy To Render
 
-Use a worker process, not a web service:
+Use a **Background Worker**, not a web service.
 
-```bash
-python -m sandai_bot
-```
+This repo includes `render.yaml`, so Render Blueprint deploy can create the worker and persistent disk automatically.
 
 Required environment variables:
 
@@ -64,10 +62,17 @@ Required environment variables:
 
 Recommended environment variables:
 
-- `STATE_FILE=/data/sandai_state.json` when your platform provides persistent disk storage.
+- `STATE_FILE=/data/sandai_state.json`
 - `OFFICIAL_DOMAIN`, `OFFICIAL_WEBSITE`, `PROJECT_INFO_URL`, `RULES_URL`, `DOCS_URL`
+- `BOT_INVITE_URL`
 
-For Render/Railway/Fly/VPS, set the start command to `python -m sandai_bot`. A `Procfile` and `Dockerfile` are included for worker-based deployment.
+Manual Render settings:
+
+- Runtime: Python
+- Build Command: `pip install --upgrade pip && pip install -r requirements.txt`
+- Start Command: `python -m sandai_bot`
+- Disk Mount Path: `/data`
+- Disk Size: `1 GB`
 
 Do not deploy `.env`; configure secrets in your hosting provider dashboard.
 

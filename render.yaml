@@ -1,0 +1,51 @@
+services:
+  - type: worker
+    name: sandai-telegram-bot
+    runtime: python
+    plan: starter
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: python -m sandai_bot
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: STATE_FILE
+        value: /data/sandai_state.json
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_IDS
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: OPENAI_MAX_OUTPUT_TOKENS
+        value: "180"
+      - key: OFFICIAL_DOMAIN
+        sync: false
+      - key: OFFICIAL_WEBSITE
+        sync: false
+      - key: PROJECT_INFO_URL
+        sync: false
+      - key: RULES_URL
+        sync: false
+      - key: DOCS_URL
+        sync: false
+      - key: BOT_INVITE_URL
+        sync: false
+      - key: WARNING_ACTION
+        value: mute
+      - key: WARNING_LIMIT
+        value: "3"
+      - key: MUTE_MINUTES
+        value: "60"
+      - key: DAILY_SUMMARY_HOUR
+        value: "21"
+      - key: TIMEZONE
+        value: Asia/Phnom_Penh
+    disks:
+      - name: sandai-data
+        mountPath: /data
+        sizeGB: 1
